@@ -24,23 +24,23 @@ class DashboardStatsGrid extends StatelessWidget {
           _StatCard(
             label: 'Total Products',
             value: totalProducts.toString(),
-            icon: Icons.inventory_2_outlined,
-            accentColor: AppColors.secondary,
-            backgroundColor: AppColors.primarySoft,
+            icon: Icons.inventory_2_rounded,
+            accentColor: AppColors.warning,
+            backgroundColor: AppColors.warning.withValues(alpha: 0.14),
           ),
           _StatCard(
             label: 'Available',
             value: availableProducts.toString(),
-            icon: Icons.check_circle_outline_rounded,
-            accentColor: AppColors.success,
+            icon: Icons.check_circle_rounded,
+            accentColor: AppColors.primary,
             backgroundColor: AppColors.primarySoft,
           ),
           _StatCard(
             label: 'Unavailable',
             value: unavailableProducts.toString(),
-            icon: Icons.remove_shopping_cart_outlined,
-            accentColor: AppColors.warning,
-            backgroundColor: AppColors.warning.withValues(alpha: 0.14),
+            icon: Icons.remove_shopping_cart_rounded,
+            accentColor: AppColors.info,
+            backgroundColor: AppColors.info.withValues(alpha: 0.14),
           ),
         ];
 

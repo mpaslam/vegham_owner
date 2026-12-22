@@ -170,7 +170,7 @@ class _VeghamOwnerAppState extends State<VeghamOwnerApp> {
           child: MaterialApp.router(
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
+            theme: AppTheme.darkTheme,
             routerConfig: _router,
           ),
         ),

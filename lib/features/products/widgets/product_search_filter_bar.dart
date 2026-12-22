@@ -138,7 +138,7 @@ class _FilterChipItem extends StatelessWidget {
       selectedColor: AppColors.primarySoft,
       backgroundColor: AppColors.surface,
       labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: selected ? AppColors.secondary : AppColors.textSecondary,
+        color: selected ? AppColors.primary : AppColors.textSecondary,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
       side: BorderSide(color: selected ? AppColors.primary : AppColors.border),

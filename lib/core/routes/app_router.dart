@@ -13,6 +13,8 @@ import '../../features/products/models/product.dart';
 import '../../features/products/ui/add_product_screen.dart';
 import '../../features/products/ui/products_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
+import '../../features/shop/models/shop_model.dart';
+import '../../features/shop/ui/edit_shop_screen.dart';
 import '../../features/shop/ui/shop_details_screen.dart';
 import '../../features/shop/ui/shop_registration_screen.dart';
 import '../../features/shop/ui/shop_status_screen.dart';
@@ -27,6 +29,7 @@ class AppRoutes {
   static const String shopRegistration = '/shop-registration';
   static const String shopStatus = '/shop-status';
   static const String shopDetails = '/shop-details';
+  static const String editShop = '/shop-edit';
   static const String products = '/products';
   static const String addProduct = '/products/add';
   static String editProduct(String id) => '/products/edit/$id';
@@ -124,6 +127,13 @@ class AppRouter {
           path: AppRoutes.shopDetails,
           name: 'shopDetails',
           builder: (context, state) => const ShopDetailsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.editShop,
+          name: 'editShop',
+          builder: (context, state) => EditShopScreen(
+            shop: state.extra is ShopModel ? state.extra as ShopModel : null,
+          ),
         ),
         GoRoute(
           path: AppRoutes.products,

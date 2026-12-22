@@ -7,7 +7,7 @@ import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/error_widget.dart';
-import '../../../core/widgets/loading_widget.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/shop_bloc.dart';
 import '../models/shop_model.dart';
@@ -63,7 +63,7 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
           },
           builder: (context, state) {
             if (state is ShopInitial || state is ShopLoading) {
-              return const LoadingWidget(message: 'Loading shop details...');
+              return const ShopDetailsShimmer();
             }
 
             if (state is ShopFailure) {
@@ -79,6 +79,11 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
             final ShopModel? shop = switch (state) {
               ShopLoaded(:final shop) => shop,
               ShopRegistrationSuccess(:final shop) => shop,
+              ShopUpdated(:final shop) => shop,
+              ShopUpdating(:final shop) => shop,
+              ShopImageUploading(:final shop) => shop,
+              ShopImageUploaded(:final shop) => shop,
+              ShopFailure(:final shop) => shop,
               _ => null,
             };
 
@@ -130,34 +135,12 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
                       children: [
                         ShopDetailsCard(shop: shop),
                         const SizedBox(height: AppConstants.paddingMd),
-                        Container(
-                          padding: const EdgeInsets.all(AppConstants.paddingMd),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.radiusMd,
-                            ),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.info_outline_rounded,
-                                size: 18,
-                                color: AppColors.info,
-                              ),
-                              const SizedBox(width: AppConstants.paddingSm),
-                              Expanded(
-                                child: Text(
-                                  'Shop details are currently read-only. Contact the VEGHAM DELIVERY administrator if your store details need updates.',
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: AppColors.textSecondary,
-                                      ),
-                                ),
-                              ),
-                            ],
+                        AppButton(
+                          label: 'Edit Shop & Business Hours',
+                          icon: Icons.edit_outlined,
+                          onPressed: () => context.push(
+                            AppRoutes.editShop,
+                            extra: shop,
                           ),
                         ),
                       ],

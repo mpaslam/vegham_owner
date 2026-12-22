@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'business_hours_model.dart';
+
 /// Represents a shop entity returned by `/api/shops` and `/api/shops/my-shop`.
 class ShopModel extends Equatable {
   const ShopModel({
@@ -12,6 +14,7 @@ class ShopModel extends Equatable {
     required this.address,
     required this.deliveryZone,
     this.shopImage = '',
+    this.businessHours,
     required this.status,
     required this.isActive,
     this.rejectionReason = '',
@@ -26,6 +29,7 @@ class ShopModel extends Equatable {
   final String address;
   final String deliveryZone;
   final String shopImage;
+  final BusinessHoursModel? businessHours;
   final String status;
   final bool isActive;
   final String rejectionReason;
@@ -46,6 +50,11 @@ class ShopModel extends Equatable {
       address: (json['address'] ?? '').toString(),
       deliveryZone: (json['deliveryZone'] ?? '').toString(),
       shopImage: (json['shopImage'] ?? '').toString(),
+      businessHours: json['businessHours'] is Map<String, dynamic>
+          ? BusinessHoursModel.fromJson(
+              json['businessHours'] as Map<String, dynamic>,
+            )
+          : null,
       status: (json['status'] ?? 'pending').toString().toLowerCase(),
       isActive: json['isActive'] is bool ? json['isActive'] as bool : true,
       rejectionReason: (json['rejectionReason'] ?? '').toString(),
@@ -63,6 +72,7 @@ class ShopModel extends Equatable {
     address,
     deliveryZone,
     shopImage,
+    businessHours,
     status,
     isActive,
     rejectionReason,

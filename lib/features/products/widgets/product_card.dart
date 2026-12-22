@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../models/product.dart';
 
 /// Card displaying a shop product with availability toggle, edit, and delete actions.
@@ -131,6 +132,7 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Switch.adaptive(
                       value: product.isAvailable,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: AppColors.primary,
                       onChanged: (!canManageProducts || isBusy)
                           ? null
@@ -171,7 +173,7 @@ class ProductCard extends StatelessWidget {
                   icon: Icon(
                     Icons.edit_outlined,
                     color: canManageProducts
-                        ? AppColors.secondary
+                        ? AppColors.primary
                         : AppColors.textMuted,
                     size: 20,
                   ),
@@ -226,15 +228,8 @@ class _ProductImage extends StatelessWidget {
                   if (loadingProgress == null) {
                     return child;
                   }
-                  return const Center(
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    ),
+                  return const ShimmerImagePlaceholder(
+                    radius: AppConstants.radiusMd,
                   );
                 },
                 errorBuilder: (_, _, _) => const Icon(

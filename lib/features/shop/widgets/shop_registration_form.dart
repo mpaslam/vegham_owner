@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
+import '../models/business_hours_model.dart';
+import 'business_hours_editor.dart';
+import 'shop_image_picker_card.dart';
 
-/// Supported shop categories for owner registration.
+/// Supported shop categories for owner registration and editing.
 const List<String> kShopCategories = [
   'Grocery',
   'Vegetables & Fruits',
@@ -14,26 +17,40 @@ const List<String> kShopCategories = [
   'General Store',
 ];
 
-/// Simple, clean single-page form widget for registering a new shop.
+/// Single-page form widget for registering a new shop with optional image and business hours.
 class ShopRegistrationForm extends StatefulWidget {
   const ShopRegistrationForm({
     super.key,
     required this.isSubmitting,
     required this.onSubmit,
+    required this.onImageSelected,
+    required this.onImageRemoved,
     this.initialOwnerName = '',
+    this.initialEmail = '',
+    this.uploadedImageUrl,
+    this.localImagePath,
+    this.isUploadingImage = false,
     this.errorMessage,
   });
 
   final bool isSubmitting;
   final String initialOwnerName;
+  final String initialEmail;
+  final String? uploadedImageUrl;
+  final String? localImagePath;
+  final bool isUploadingImage;
   final String? errorMessage;
+  final ValueChanged<String> onImageSelected;
+  final VoidCallback onImageRemoved;
   final void Function({
     required String shopName,
     required String ownerName,
     required String phone,
+    required String email,
     required String category,
     required String address,
     required String deliveryZone,
+    required BusinessHoursModel businessHours,
   })
   onSubmit;
 
@@ -46,15 +63,20 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
   final _shopNameController = TextEditingController();
   late final TextEditingController _ownerNameController;
   final _phoneController = TextEditingController();
+  late final TextEditingController _emailController;
   final _addressController = TextEditingController();
   final _deliveryZoneController = TextEditingController();
   String? _selectedCategory;
+  BusinessHoursModel _businessHours = BusinessHoursModel.defaults();
   bool _hasAttemptedSubmit = false;
+
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void initState() {
     super.initState();
     _ownerNameController = TextEditingController(text: widget.initialOwnerName);
+    _emailController = TextEditingController(text: widget.initialEmail);
   }
 
   @override
@@ -62,6 +84,7 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
     _shopNameController.dispose();
     _ownerNameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     _addressController.dispose();
     _deliveryZoneController.dispose();
     super.dispose();
@@ -71,7 +94,33 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
     if (!_hasAttemptedSubmit) {
       setState(() => _hasAttemptedSubmit = true);
     }
-    if (!(_formKey.currentState?.validate() ?? false)) {
+
+    final formValid = _formKey.currentState?.validate() ?? false;
+    final hoursError = _businessHours.validateAll();
+    if (!formValid || hoursError != null) {
+      if (hoursError != null && formValid) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(hoursError),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+      return;
+    }
+
+    if (widget.isUploadingImage) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Please wait for the shop image upload to finish.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       return;
     }
 
@@ -80,9 +129,11 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
       shopName: _shopNameController.text.trim(),
       ownerName: _ownerNameController.text.trim(),
       phone: _phoneController.text.trim(),
+      email: _emailController.text.trim(),
       category: _selectedCategory!,
       address: _addressController.text.trim(),
       deliveryZone: _deliveryZoneController.text.trim(),
+      businessHours: _businessHours,
     );
   }
 
@@ -94,6 +145,17 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
     final digitsOnly = trimmed.replaceAll(RegExp(r'\D'), '');
     if (digitsOnly.length < 10 || digitsOnly.length > 15) {
       return 'Enter a valid 10 to 15 digit phone number';
+    }
+    return null;
+  }
+
+  String? _validateEmail(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    if (!_emailRegex.hasMatch(trimmed)) {
+      return 'Enter a valid email address';
     }
     return null;
   }
@@ -154,6 +216,18 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
                   ),
           ),
 
+          // ── Shop Image (Optional) ──
+          ShopImagePickerCard(
+            imageUrl: widget.uploadedImageUrl,
+            localImagePath: widget.localImagePath,
+            isUploading: widget.isUploadingImage,
+            enabled: !widget.isSubmitting,
+            isOptional: true,
+            onImageSelected: widget.onImageSelected,
+            onImageRemoved: widget.onImageRemoved,
+          ),
+          const SizedBox(height: AppConstants.paddingMd + 4),
+
           // ── Shop Name ──
           const _FieldIconLabel(
             icon: Icons.storefront_outlined,
@@ -183,6 +257,7 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
           DropdownButtonFormField<String>(
             initialValue: _selectedCategory,
             isExpanded: true,
+            dropdownColor: AppColors.surface,
             icon: const Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppColors.textPrimary,
@@ -248,6 +323,22 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
           ),
           const SizedBox(height: AppConstants.paddingMd + 2),
 
+          // ── Email ──
+          const _FieldIconLabel(
+            icon: Icons.email_outlined,
+            label: 'Shop Email',
+          ),
+          const SizedBox(height: AppConstants.paddingSm),
+          TextFormField(
+            controller: _emailController,
+            enabled: !widget.isSubmitting,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            decoration: _cleanInputDecoration(hintText: 'e.g. shop@domain.com'),
+            validator: _validateEmail,
+          ),
+          const SizedBox(height: AppConstants.paddingMd + 2),
+
           // ── Delivery Zone ──
           const _FieldIconLabel(
             icon: Icons.local_shipping_outlined,
@@ -289,13 +380,26 @@ class _ShopRegistrationFormState extends State<ShopRegistrationForm> {
               return null;
             },
           ),
+          const SizedBox(height: AppConstants.paddingMd + 4),
+
+          // ── Business Hours ──
+          BusinessHoursEditor(
+            businessHours: _businessHours,
+            enabled: !widget.isSubmitting,
+            showValidationErrors: _hasAttemptedSubmit,
+            onChanged: (updated) {
+              setState(() => _businessHours = updated);
+            },
+          ),
           const SizedBox(height: AppConstants.paddingLg),
 
           AppButton(
             label: 'Register Shop',
             icon: Icons.check_circle_outline_rounded,
             isLoading: widget.isSubmitting,
-            onPressed: widget.isSubmitting ? null : _handleSubmit,
+            onPressed: (widget.isSubmitting || widget.isUploadingImage)
+                ? null
+                : _handleSubmit,
           ),
         ],
       ),

@@ -11,6 +11,7 @@ class ApiConstants {
   static const String login = '/auth/login';
   static const String shops = '/shops';
   static const String myShop = '/shops/my-shop';
+  static const String shopUploadImage = '/shops/upload-image';
   static const String products = '/products';
   static const String myProducts = '/products/my-products';
   static const String productUploadImage = '/products/upload-image';

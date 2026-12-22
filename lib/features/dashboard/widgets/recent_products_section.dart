@@ -35,7 +35,7 @@ class RecentProductsSection extends StatelessWidget {
               child: const Icon(
                 Icons.inventory_2_outlined,
                 size: 28,
-                color: AppColors.secondary,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: AppConstants.paddingSm + 4),

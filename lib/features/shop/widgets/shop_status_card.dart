@@ -42,7 +42,7 @@ class ShopStatusCard extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.storefront_rounded,
-                  color: AppColors.secondary,
+                  color: AppColors.primary,
                   size: 24,
                 ),
               ),

@@ -136,7 +136,7 @@ class _QuickActionCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: enabled
                             ? AppColors.primarySoft
-                            : AppColors.divider,
+                            : AppColors.surfaceVariant,
                         borderRadius: BorderRadius.circular(
                           AppConstants.radiusSm,
                         ),
@@ -145,7 +145,7 @@ class _QuickActionCard extends StatelessWidget {
                         icon,
                         size: 20,
                         color: enabled
-                            ? AppColors.secondary
+                            ? AppColors.primary
                             : AppColors.textMuted,
                       ),
                     ),

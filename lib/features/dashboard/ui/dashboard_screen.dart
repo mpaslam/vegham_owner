@@ -119,8 +119,8 @@ class _DashboardView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppConstants.radiusSm),
               ),
               child: const Icon(
-                Icons.storefront_rounded,
-                color: AppColors.secondary,
+                Icons.eco_rounded,
+                color: AppColors.primary,
                 size: 18,
               ),
             ),
@@ -403,7 +403,7 @@ class _SectionHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.secondary),
+        Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(width: AppConstants.paddingSm),
         Expanded(
           child: Text(

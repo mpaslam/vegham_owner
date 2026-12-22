@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/error_widget.dart';
-import '../../../core/widgets/loading_widget.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/profile_bloc.dart';
 import '../models/profile_model.dart';
@@ -46,7 +47,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Owner Profile'),
+        title: const Text('Profile'),
         actions: [
           IconButton(
             tooltip: 'Refresh',
@@ -72,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           },
           builder: (context, state) {
             if (state is ProfileInitial || state is ProfileLoading) {
-              return const LoadingWidget(message: 'Loading profile...');
+              return const ProfileShimmer();
             }
 
             if (state is ProfileFailure) {
@@ -132,31 +133,13 @@ class _ProfileContent extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(AppConstants.paddingLg),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.secondary, AppColors.primary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppConstants.radiusLg),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 14,
-                offset: Offset(0, 6),
-              ),
-            ],
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: Colors.white.withValues(alpha: 0.2),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  color: Colors.white,
-                  size: 32,
-                ),
-              ),
+              _ProfileShopAvatar(imageUrl: shop?.shopImage ?? ''),
               const SizedBox(width: AppConstants.paddingMd),
               Expanded(
                 child: Column(
@@ -165,7 +148,7 @@ class _ProfileContent extends StatelessWidget {
                     Text(
                       profile.ownerName,
                       style: textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
@@ -176,7 +159,7 @@ class _ProfileContent extends StatelessWidget {
                       Text(
                         profile.email,
                         style: textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: AppColors.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -189,13 +172,16 @@ class _ProfileContent extends StatelessWidget {
                         vertical: AppConstants.paddingXs,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: Text(
-                        'Account: ${profile.accountStatus}',
+                        profile.accountStatus,
                         style: textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -266,7 +252,18 @@ class _ProfileContent extends StatelessWidget {
                 label: 'Approval Status',
                 value: profile.shopApprovalStatus,
               ),
+              if (shop.businessHours != null)
+                _InfoRow(
+                  label: "Today's Hours",
+                  value: shop.businessHours!.todaySchedule().displayRange,
+                ),
               const SizedBox(height: AppConstants.paddingMd),
+              AppButton(
+                label: 'Edit Shop & Business Hours',
+                icon: Icons.edit_outlined,
+                onPressed: () => context.push(AppRoutes.editShop),
+              ),
+              const SizedBox(height: AppConstants.paddingSm),
               AppButton(
                 label: 'View Shop Details',
                 icon: Icons.storefront_outlined,
@@ -353,6 +350,52 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+class _ProfileShopAvatar extends StatelessWidget {
+  const _ProfileShopAvatar({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = ApiConstants.resolveImageUrl(imageUrl);
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.primary, width: 2),
+      ),
+      child: ClipOval(
+        child: Container(
+          width: 56,
+          height: 56,
+          color: AppColors.primarySoft,
+          child: resolved.isNotEmpty
+              ? Image.network(
+                  resolved,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (_, child, progress) {
+                    if (progress == null) return child;
+                    return const ShimmerImagePlaceholder(isCircle: true);
+                  },
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.storefront_rounded,
+                    color: AppColors.primary,
+                    size: 28,
+                  ),
+                )
+              : const Icon(
+                  Icons.storefront_rounded,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+        ),
       ),
     );
   }

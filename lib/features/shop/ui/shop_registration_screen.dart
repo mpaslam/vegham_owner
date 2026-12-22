@@ -12,8 +12,16 @@ import '../bloc/shop_bloc.dart';
 import '../widgets/shop_registration_form.dart';
 
 /// Screen where a shop owner registers their store via `POST /api/shops`.
-class ShopRegistrationScreen extends StatelessWidget {
+class ShopRegistrationScreen extends StatefulWidget {
   const ShopRegistrationScreen({super.key});
+
+  @override
+  State<ShopRegistrationScreen> createState() => _ShopRegistrationScreenState();
+}
+
+class _ShopRegistrationScreenState extends State<ShopRegistrationScreen> {
+  String? _uploadedImageUrl;
+  String? _localImagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +47,21 @@ class ShopRegistrationScreen extends StatelessWidget {
       body: SafeArea(
         child: BlocConsumer<ShopBloc, ShopState>(
           listener: (context, state) {
-            if (state is ShopRegistrationSuccess) {
+            if (state is ShopImageUploaded) {
+              setState(() {
+                _uploadedImageUrl = state.imageUrl;
+                _localImagePath = state.localFilePath;
+              });
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text('Shop image uploaded successfully.'),
+                    backgroundColor: AppColors.success,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+            } else if (state is ShopRegistrationSuccess) {
               ScaffoldMessenger.of(context)
                 ..clearSnackBars()
                 ..showSnackBar(
@@ -55,13 +77,19 @@ class ShopRegistrationScreen extends StatelessWidget {
               context.go(AppRoutes.shopStatus);
             } else if (state is ShopLoaded && state.shop != null) {
               context.go(AppRoutes.shopStatus);
-            } else if (state is ShopFailure && state.isUnauthorized) {
-              context.read<AuthBloc>().add(const AuthLogoutRequested());
+            } else if (state is ShopFailure) {
+              if (state.isUnauthorized) {
+                context.read<AuthBloc>().add(const AuthLogoutRequested());
+              }
             }
           },
           builder: (context, state) {
             final isSubmitting = state is ShopRegistrationLoading;
+            final isUploadingImage = state is ShopImageUploading;
             final errorMessage = state is ShopFailure ? state.message : null;
+            final activeLocalPath = state is ShopImageUploading
+                ? state.localFilePath
+                : _localImagePath;
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -116,7 +144,7 @@ class ShopRegistrationScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Enter your shop details for admin approval.',
+                                    'Add your shop photo, details, and weekly business hours.',
                                     style: textTheme.bodySmall?.copyWith(
                                       color: AppColors.textMuted,
                                     ),
@@ -131,15 +159,36 @@ class ShopRegistrationScreen extends StatelessWidget {
                       ShopRegistrationForm(
                         isSubmitting: isSubmitting,
                         initialOwnerName: ownerName,
+                        initialEmail: ownerEmail,
+                        uploadedImageUrl: _uploadedImageUrl,
+                        localImagePath: activeLocalPath,
+                        isUploadingImage: isUploadingImage,
                         errorMessage: errorMessage,
+                        onImageSelected: (filePath) {
+                          setState(() => _localImagePath = filePath);
+                          context.read<ShopBloc>().add(
+                            ShopImageSelected(filePath: filePath),
+                          );
+                        },
+                        onImageRemoved: () {
+                          setState(() {
+                            _uploadedImageUrl = null;
+                            _localImagePath = null;
+                          });
+                          context.read<ShopBloc>().add(
+                            const ShopImageCleared(),
+                          );
+                        },
                         onSubmit:
                             ({
                               required shopName,
                               required ownerName,
                               required phone,
+                              required email,
                               required category,
                               required address,
                               required deliveryZone,
+                              required businessHours,
                             }) {
                               context.read<ShopBloc>().add(
                                 ShopRegistrationRequested(
@@ -149,9 +198,13 @@ class ShopRegistrationScreen extends StatelessWidget {
                                   category: category,
                                   address: address,
                                   deliveryZone: deliveryZone,
-                                  email: ownerEmail.isNotEmpty
-                                      ? ownerEmail
-                                      : null,
+                                  email: email.isNotEmpty
+                                      ? email
+                                      : (ownerEmail.isNotEmpty
+                                            ? ownerEmail
+                                            : null),
+                                  shopImage: _uploadedImageUrl,
+                                  businessHours: businessHours,
                                 ),
                               );
                             },

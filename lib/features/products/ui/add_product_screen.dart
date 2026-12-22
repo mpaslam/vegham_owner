@@ -798,7 +798,7 @@ class _ProductImageCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: enabled ? onToggleUrlInput : null,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.secondary,
+                  foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppConstants.paddingSm,
                     vertical: 4,
@@ -813,7 +813,7 @@ class _ProductImageCard extends StatelessWidget {
                 label: Text(
                   showUrlInput ? 'Hide URL' : 'Use URL',
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1000,7 +1000,7 @@ class _ImageOverlayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.textPrimary.withValues(alpha: 0.78),
+      color: Colors.black.withValues(alpha: 0.72),
       borderRadius: BorderRadius.circular(AppConstants.radiusXl),
       child: InkWell(
         onTap: onTap,
@@ -1110,14 +1110,14 @@ class _DiscountPreviewBanner extends StatelessWidget {
             const Icon(
               Icons.local_offer_rounded,
               size: 16,
-              color: AppColors.secondary,
+              color: AppColors.primary,
             ),
             const SizedBox(width: AppConstants.paddingSm),
             Expanded(
               child: Text(
                 'Customer saves ₹${savings.toStringAsFixed(savings == savings.truncateToDouble() ? 0 : 2)} ($percent% OFF)',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.secondary,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),

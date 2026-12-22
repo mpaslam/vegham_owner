@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Shared branding header for authentication screens.
+/// Shared branding header for authentication screens matching the dark VEGHAM DELIVERY aesthetic.
 class AuthBrandHeader extends StatelessWidget {
   const AuthBrandHeader({
     super.key,
@@ -19,67 +19,82 @@ class AuthBrandHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Container(
-              height: 52,
-              width: 52,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primaryLight,
-                    AppColors.primary,
-                    AppColors.secondaryLight,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.28),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.storefront_rounded,
-                color: Colors.white,
-                size: 27,
-              ),
-            ),
-            const SizedBox(width: AppConstants.paddingMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppConstants.appName,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppConstants.paddingLg),
+        const Center(child: VeghamBrandLogo()),
+        const SizedBox(height: AppConstants.paddingXl),
         Text(
           title,
           style: textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
             height: 1.2,
           ),
         ),
         const SizedBox(height: 6),
-        Text(subtitle, style: textTheme.bodyMedium?.copyWith(height: 1.45)),
+        Text(
+          subtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.45,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Reusable VEGHAM DELIVERY brand mark with dual green leaves.
+class VeghamBrandLogo extends StatelessWidget {
+  const VeghamBrandLogo({super.key, this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconSize = compact ? 30.0 : 42.0;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.all(compact ? 8 : 10),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                AppColors.primary.withValues(alpha: 0.24),
+                Colors.transparent,
+              ],
+            ),
+          ),
+          child: Icon(
+            Icons.eco_rounded,
+            color: AppColors.primaryLight,
+            size: iconSize,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'VEGHAM',
+          style: TextStyle(
+            fontSize: compact ? 18 : 26,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.4,
+            color: AppColors.textPrimary,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'DELIVERY',
+          style: TextStyle(
+            fontSize: compact ? 10 : 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 3.4,
+            color: AppColors.primary,
+          ),
+        ),
       ],
     );
   }

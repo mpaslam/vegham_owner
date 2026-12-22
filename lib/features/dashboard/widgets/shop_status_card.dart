@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../models/owner_shop.dart';
 
 /// Displays the shop's name, category, approval status, active state, and rejection reason.
@@ -34,18 +36,7 @@ class ShopStatusCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                ),
-                child: const Icon(
-                  Icons.storefront_rounded,
-                  color: AppColors.secondary,
-                  size: 22,
-                ),
-              ),
+              _ShopThumbnail(imageUrl: shop.shopImage),
               const SizedBox(width: AppConstants.paddingMd),
               Expanded(
                 child: Column(
@@ -96,6 +87,30 @@ class ShopStatusCard extends StatelessWidget {
               ),
             ],
           ),
+          if (shop.businessHours != null) ...[
+            const SizedBox(height: AppConstants.paddingSm),
+            Row(
+              children: [
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 14,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Today: ${shop.businessHours!.todaySchedule().displayRange}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (!shop.isActive) ...[
             const SizedBox(height: AppConstants.paddingSm),
             Text(
@@ -115,14 +130,13 @@ class ShopStatusCard extends StatelessWidget {
               ),
             ),
           ] else if (shop.isApproved) ...[
-            const SizedBox(height: AppConstants.paddingSm),
-            Text(
-              'Shop is approved.',
-              style: textTheme.bodySmall?.copyWith(
-                color: AppColors.success,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            // Text(
+            //   'Shop is approved.',
+            //   style: textTheme.bodySmall?.copyWith(
+            //     color: AppColors.success,
+            //     fontWeight: FontWeight.w600,
+            //   ),
+            // ),
           ],
           if (shop.isRejected && shop.rejectionReason.trim().isNotEmpty) ...[
             const SizedBox(height: AppConstants.paddingMd),
@@ -244,6 +258,55 @@ class _StatusBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ShopThumbnail extends StatelessWidget {
+  const _ShopThumbnail({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = ApiConstants.resolveImageUrl(imageUrl);
+
+    if (resolved.isEmpty) {
+      return Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+        ),
+        child: const Icon(
+          Icons.storefront_rounded,
+          color: AppColors.primary,
+          size: 22,
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+      child: Container(
+        width: 46,
+        height: 46,
+        color: AppColors.primarySoft,
+        child: Image.network(
+          resolved,
+          fit: BoxFit.cover,
+          loadingBuilder: (_, child, progress) {
+            if (progress == null) return child;
+            return const ShimmerImagePlaceholder(radius: AppConstants.radiusMd);
+          },
+          errorBuilder: (_, _, _) => const Icon(
+            Icons.storefront_rounded,
+            color: AppColors.primary,
+            size: 22,
+          ),
+        ),
       ),
     );
   }

@@ -7,7 +7,7 @@ import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/error_widget.dart';
-import '../../../core/widgets/loading_widget.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../../dashboard/bloc/dashboard_bloc.dart';
 import '../../dashboard/models/owner_shop.dart';
 import '../bloc/products_bloc.dart';
@@ -175,7 +175,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ? FloatingActionButton.extended(
                   onPressed: () => context.push(AppRoutes.addProduct),
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Add Product'),
                 )
@@ -188,7 +188,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Widget _buildBody(BuildContext context, ProductsState state) {
     if (state is ProductsInitial || state is ProductsLoading) {
-      return const LoadingWidget(message: 'Loading your products...');
+      return const ProductsShimmer();
     }
 
     if (state is ProductsFailure && state.products == null) {
@@ -421,7 +421,7 @@ class _EmptyCatalogCard extends StatelessWidget {
             child: const Icon(
               Icons.inventory_2_outlined,
               size: 36,
-              color: AppColors.secondary,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: AppConstants.paddingMd),

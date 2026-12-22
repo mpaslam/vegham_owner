@@ -43,9 +43,9 @@ class _DashboardShimmerState extends State<DashboardShimmer>
               begin: Alignment(-1.2 + slide, -0.3),
               end: Alignment(1.2 + slide, 0.3),
               colors: const [
-                Color(0xFFE7ECE9),
-                Color(0xFFF6F9F7),
-                Color(0xFFE7ECE9),
+                Color(0xFF171E1A),
+                Color(0xFF232D27),
+                Color(0xFF171E1A),
               ],
               stops: const [0.1, 0.5, 0.9],
             ).createShader(bounds);

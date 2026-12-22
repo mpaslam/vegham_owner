@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
+import '../models/business_hours_model.dart';
 import '../models/shop_model.dart';
 
 /// Read-only card displaying complete details of the owner's registered shop.
@@ -13,7 +16,8 @@ class ShopDetailsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final hasImage = shop.shopImage.trim().isNotEmpty;
+    final resolvedImageUrl = ApiConstants.resolveImageUrl(shop.shopImage);
+    final hasImage = resolvedImageUrl.isNotEmpty;
 
     return Container(
       width: double.infinity,
@@ -37,12 +41,16 @@ class ShopDetailsCard extends StatelessWidget {
               top: Radius.circular(AppConstants.radiusLg),
             ),
             child: Container(
-              height: 150,
+              height: 170,
               color: AppColors.primarySoft,
               child: hasImage
                   ? Image.network(
-                      shop.shopImage.trim(),
+                      resolvedImageUrl,
                       fit: BoxFit.cover,
+                      loadingBuilder: (_, child, progress) {
+                        if (progress == null) return child;
+                        return const ShimmerImagePlaceholder();
+                      },
                       errorBuilder: (_, _, _) => const _ShopImagePlaceholder(),
                     )
                   : const _ShopImagePlaceholder(),
@@ -139,6 +147,12 @@ class ShopDetailsCard extends StatelessWidget {
                 _DetailRow(label: 'Category', value: shop.category),
                 _DetailRow(label: 'Full Address', value: shop.address),
                 _DetailRow(label: 'Delivery Zone', value: shop.deliveryZone),
+                if (shop.businessHours != null) ...[
+                  const SizedBox(height: AppConstants.paddingMd),
+                  const Divider(height: 1, color: AppColors.divider),
+                  const SizedBox(height: AppConstants.paddingMd),
+                  _BusinessHoursSummary(businessHours: shop.businessHours!),
+                ],
               ],
             ),
           ),
@@ -201,7 +215,7 @@ class _ShopImagePlaceholder extends StatelessWidget {
       child: Icon(
         Icons.storefront_rounded,
         size: 52,
-        color: AppColors.secondary,
+        color: AppColors.primary,
       ),
     );
   }
@@ -286,6 +300,100 @@ class _DetailRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class _BusinessHoursSummary extends StatelessWidget {
+  const _BusinessHoursSummary({required this.businessHours});
+
+  final BusinessHoursModel businessHours;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final todayKey = businessHours.todayKey();
+    final todaySchedule = businessHours.todaySchedule();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.schedule_rounded,
+              size: 16,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Business Hours',
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: todaySchedule.isOpen
+                    ? AppColors.primarySoft
+                    : AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'Today: ${todaySchedule.displayRange}',
+                style: textTheme.labelSmall?.copyWith(
+                  color: todaySchedule.isOpen
+                      ? AppColors.primary
+                      : AppColors.textMuted,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppConstants.paddingSm + 2),
+        for (final dayKey in kBusinessWeekDays) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 112,
+                  child: Text(
+                    kBusinessWeekDayLabels[dayKey]!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: dayKey == todayKey
+                          ? AppColors.primary
+                          : AppColors.textMuted,
+                      fontWeight: dayKey == todayKey
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppConstants.paddingSm),
+                Expanded(
+                  child: Text(
+                    businessHours[dayKey].displayRange,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: businessHours[dayKey].isOpen
+                          ? AppColors.textPrimary
+                          : AppColors.textMuted,
+                      fontWeight: dayKey == todayKey
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

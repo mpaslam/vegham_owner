@@ -8,7 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/error_widget.dart';
-import '../../../core/widgets/loading_widget.dart';
+import '../../../core/widgets/shimmer_skeleton.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/shop_bloc.dart';
 import '../models/shop_model.dart';
@@ -67,7 +67,7 @@ class _ShopStatusScreenState extends State<ShopStatusScreen> {
           },
           builder: (context, state) {
             if (state is ShopInitial || state is ShopLoading) {
-              return const LoadingWidget(message: 'Checking shop status...');
+              return const ShopStatusShimmer();
             }
 
             if (state is ShopFailure) {

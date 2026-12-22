@@ -42,9 +42,12 @@ class AppDrawer extends StatelessWidget {
               padding: const EdgeInsets.all(AppConstants.paddingLg),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.secondary, AppColors.primary],
+                  colors: [Color(0xFF0E2B18), AppColors.surface],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
+                ),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border),
                 ),
               ),
               child: Column(
@@ -52,10 +55,10 @@ class AppDrawer extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    backgroundColor: AppColors.primarySoft,
                     child: const Icon(
                       Icons.storefront_rounded,
-                      color: Colors.white,
+                      color: AppColors.primary,
                       size: 28,
                     ),
                   ),
@@ -63,7 +66,7 @@ class AppDrawer extends StatelessWidget {
                   Text(
                     ownerName,
                     style: textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
@@ -74,7 +77,7 @@ class AppDrawer extends StatelessWidget {
                     Text(
                       ownerEmail,
                       style: textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -88,13 +91,16 @@ class AppDrawer extends StatelessWidget {
                         vertical: AppConstants.paddingXs,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: Text(
                         shopName,
                         style: textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -242,7 +248,7 @@ class _DrawerNavTile extends StatelessWidget {
       enabled: enabled,
       leading: Icon(
         icon,
-        color: enabled ? AppColors.secondary : AppColors.textMuted,
+        color: enabled ? AppColors.primary : AppColors.textMuted,
       ),
       title: Text(
         label,

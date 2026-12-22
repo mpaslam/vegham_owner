@@ -96,9 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const AuthBrandHeader(
-                              title: 'Welcome back, Partner',
-                              subtitle:
-                                  'Sign in to manage your grocery shop, inventory, and daily orders.',
+                              title: 'Welcome Back 👋',
+                              subtitle: 'Sign in to manage your shop',
                             ),
                             const SizedBox(height: AppConstants.paddingLg),
                             _buildLoginCard(
@@ -192,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           child: const Icon(
                             Icons.lock_person_rounded,
-                            color: AppColors.secondary,
+                            color: AppColors.primary,
                             size: 18,
                           ),
                         ),
@@ -311,7 +310,7 @@ class _LoginBackground extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.primarySoft.withValues(alpha: 0.45),
+              AppColors.backgroundGlow,
               AppColors.background,
               AppColors.background,
             ],

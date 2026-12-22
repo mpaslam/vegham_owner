@@ -34,7 +34,7 @@ class AppButton extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 2.2,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isOutlined ? AppColors.primary : Colors.white,
+                isOutlined ? AppColors.primary : AppColors.onPrimary,
               ),
             ),
           )
@@ -54,7 +54,7 @@ class AppButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: effectiveOnPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: foregroundColor ?? AppColors.secondary,
+          foregroundColor: foregroundColor ?? AppColors.textPrimary,
         ),
         child: child,
       );
@@ -64,7 +64,7 @@ class AppButton extends StatelessWidget {
       onPressed: effectiveOnPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: backgroundColor ?? AppColors.primary,
-        foregroundColor: foregroundColor ?? Colors.white,
+        foregroundColor: foregroundColor ?? AppColors.onPrimary,
       ),
       child: child,
     );
